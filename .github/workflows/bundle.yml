@@ -4,15 +4,18 @@ jobs:
   sync-and-pack:
     runs-on: ubuntu-latest
     steps:
-      - name: Install repo tool
+      - name: Configure Git & Install repo tool
         run: |
+          git config --global user.name "AOSP Builder"
+          git config --global user.email "builder@example.com"
+          git config --global color.ui false
           mkdir -p ~/bin
           curl https://googleapis.com > ~/bin/repo
           chmod a+x ~/bin/repo
       - name: Sync full Froyo source
         run: |
           mkdir froyo && cd froyo
-          ~/bin/repo init -u https://android.googlesource.com/platform/manifest -b froyo --depth=1
+          ~/bin/repo init -u https://googlesource.com -b froyo --depth=1
           ~/bin/repo sync -c -j4 --no-tags
           rm -rf .repo
       - name: Compress into single archive
