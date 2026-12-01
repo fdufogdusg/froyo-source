@@ -1,0 +1,24 @@
+name: Bundle Android Froyo AOSP
+on: workflow_dispatch
+jobs:
+  sync-and-pack:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Install repo tool
+        run: |
+          mkdir -p ~/bin
+          curl https://googleapis.com > ~/bin/repo
+          chmod a+x ~/bin/repo
+      - name: Sync full Froyo source
+        run: |
+          mkdir froyo && cd froyo
+          ~/bin/repo init -u https://android.googlesource.com/platform/manifest -b froyo --depth=1
+          ~/bin/repo sync -c -j4 --no-tags
+          rm -rf .repo
+      - name: Compress into single archive
+        run: tar -czf android-2.2-froyo-full.tar.gz froyo/
+      - name: Upload archive artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-2.2-froyo-full
+          path: android-2.2-froyo-full.tar.gz
